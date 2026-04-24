@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>CourseConnect — Find Your Study Crew</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f3ee;--white:#fff;--ink:#111008;--ink2:#3a3728;--muted:#8a8575;
+  --border:#dedad0;--green:#18806e;--green-dk:#0f5a4e;--green-lt:#e6f4f1;
+  --amber:#e07b39;--amber-lt:#fdf0e8;--blue:#2d6be4;--blue-lt:#eaf0fd;
+  --red:#d94f3d;--red-lt:#fdf0ee;--yellow:#f5c842;--yellow-lt:#fefae8;
+  --shadow:0 2px 12px rgba(17,16,8,.07);--shadow-lg:0 8px 40px rgba(17,16,8,.13);
+  --font-h:'Syne',sans-serif;--font-b:'Plus Jakarta Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:15px;line-height:1.6;min-height:100vh}
+button{cursor:pointer;font-family:var(--font-b)}
+input,select,textarea{font-family:var(--font-b)}
+.hidden{display:none!important}
+
+/* ═══ NAV ═══════════════════════════════════════════════════ */
+#main-nav{
+  display:flex;align-items:center;gap:1rem;
+  padding:.75rem 2rem;
+  background:rgba(245,243,238,.95);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:400;
+}
+.logo{
+  font-family:var(--font-h);font-weight:800;font-size:1.15rem;
+  color:var(--ink);text-decoration:none;letter-spacing:-.02em;
+  display:flex;align-items:center;gap:.4rem;flex-shrink:0;
+}
+.logo-mark{width:26px;height:26px;border-radius:7px;background:var(--green);display:grid;place-items:center}
+.logo-mark svg{width:14px;height:14px;fill:white}
+.nav-links{display:flex;align-items:center;gap:.15rem;flex:1;justify-content:center}
+.nav-link{
+  font-size:.82rem;font-weight:500;padding:.38rem .75rem;border-radius:8px;
+  border:none;background:transparent;color:var(--muted);transition:all .15s;white-space:nowrap;
+}
+.nav-link:hover{color:var(--ink);background:var(--border)}
+.nav-link.active{color:var(--green);background:var(--green-lt);font-weight:600}
+.nav-right{display:flex;align-items:center;gap:.6rem;flex-shrink:0}
+.btn-sm{font-size:.8rem;font-weight:600;padding:.35rem .9rem;border-radius:999px;border:1.5px solid var(--border);background:transparent;color:var(--ink2);transition:all .15s;}
+.btn-sm:hover{border-color:var(--green);color:var(--green)}
+.btn-sm-fill{font-size:.8rem;font-weight:600;padding:.38rem .95rem;border-radius:999px;border:none;background:var(--green);color:#fff;transition:background .15s;}
+.btn-sm-fill:hover{background:var(--green-dk)}
+.nav-avatar{
+  width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;font-family:var(--font-h);font-size:.72rem;font-weight:700;color:white;
+  cursor:pointer;flex-shrink:0;
+}
+/* notification bell */
+.notif-btn{position:relative;background:none;border:none;padding:.3rem;color:var(--muted);transition:color .15s}
+.notif-btn:hover{color:var(--ink)}
+.notif-badge{
+  position:absolute;top:2px;right:2px;width:14px;height:14px;
+  border-radius:50%;background:var(--red);color:white;font-size:.6rem;font-weight:700;
+  display:grid;place-items:center;border:2px solid var(--bg);
+}
+@media(max-width:780px){
+  .nav-links{display:none}
+  #main-nav{padding:.75rem 1rem}
+}
+
+/* ═══ PAGES ══════════════════════════════════════════════════ */
+.page{display:none;animation:fadeIn .3s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.page-wrap{max-width:1080px;margin:0 auto;padding:2.5rem 2rem}
+@media(max-width:600px){.page-wrap{padding:1.5rem 1rem}}
+
+/* ═══ BUTTONS ════════════════════════════════════════════════ */
+.btn{font-size:.88rem;font-weight:600;padding:.55rem 1.3rem;border-radius:9px;border:none;background:var(--green);color:white;transition:all .15s;display:inline-flex;align-items:center;gap:.4rem}
+.btn:hover{background:var(--green-dk)}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--ink2)}
+.btn-outline:hover{border-color:var(--ink)}
+.btn-red{background:var(--red)}
+.btn-red:hover{background:#b83d2d}
+.btn-lg{font-size:.95rem;padding:.75rem 1.8rem;border-radius:999px}
+
+/* ═══ FORM SHARED ════════════════════════════════════════════ */
+.card{background:var(--white);border:1px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:var(--shadow-lg)}
+.field{margin-bottom:1.1rem}
+.field label{display:block;font-size:.75rem;font-weight:600;color:var(--ink2);letter-spacing:.04em;text-transform:uppercase;margin-bottom:.38rem}
+.field input,.field select,.field textarea{width:100%;padding:.6rem .82rem;background:var(--bg);border:1.5px solid var(--border);border-radius:9px;color:var(--ink);font-size:.9rem;outline:none;transition:border-color .15s,box-shadow .15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(24,128,110,.1)}
+.field input::placeholder,.field textarea::placeholder{color:var(--muted)}
+.field select option{background:white}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:500px){.row-2{grid-template-columns:1fr}}
+.field-hint{font-size:.74rem;color:var(--muted);margin-top:.28rem}
+.field-error{font-size:.74rem;color:var(--red);margin-top:.28rem;display:none}
+.field.err input,.field.err select{border-color:var(--red)}
+.field.err .field-error{display:block}
+.whatsapp-field{position:relative}
+.whatsapp-field .wp-prefix{
+  position:absolute;left:.82rem;top:50%;transform:translateY(-50%);
+  font-size:.9rem;color:var(--muted);pointer-events:none;
+}
+.whatsapp-field input{padding-left:2rem}
+
+/* ═══ SECTION LABELS ══════════════════════════════════════════ */
+.section-eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:.5rem}
+.section-title{font-family:var(--font-h);font-size:clamp(1.5rem,2.8vw,2.2rem);font-weight:800;letter-spacing:-.03em;margin-bottom:.6rem}
+.section-sub{color:var(--muted);font-size:.92rem;line-height:1.7}
+
+/* ═══ TOAST ══════════════════════════════════════════════════ */
+#toast{
+  position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--ink);color:white;font-size:.84rem;font-weight:500;
+  padding:.6rem 1.3rem;border-radius:999px;z-index:999;
+  transition:transform .3s,opacity .3s;opacity:0;pointer-events:none;white-space:nowrap;
+}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+#toast.green{background:var(--green)}
+#toast.red{background:var(--red)}
+
+/* ═══ MODAL ══════════════════════════════════════════════════ */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(17,16,8,.45);backdrop-filter:blur(4px);
+  z-index:500;display:grid;place-items:center;padding:1rem;
+  animation:fadeIn .2s ease;
+}
+.modal-box{background:var(--white);border-radius:18px;width:100%;max-width:420px;overflow:hidden;box-shadow:var(--shadow-lg)}
+.modal-head{padding:1.4rem 1.6rem 1rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-head h3{font-family:var(--font-h);font-size:1.1rem;font-weight:700}
+.modal-close{background:none;border:none;font-size:1.3rem;color:var(--muted);line-height:1;padding:.1rem .3rem}
+.modal-body{padding:1.4rem 1.6rem}
+.modal-foot{padding:1rem 1.6rem;border-top:1px solid var(--border);display:flex;gap:.6rem;justify-content:flex-end}
+
+/* ════════════════════════════════════════════════════════════
+   PAGE: LANDING
+═══════════════════════════════════════════════════════════════ */
+.hero{max-width:1080px;margin:0 auto;padding:5rem 2rem 3.5rem;display:grid;grid-template-columns:1.1fr .9fr;gap:4rem;align-items:center}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:3rem 1.2rem}.hero-visual{display:none}}
+.hero-tag{display:inline-flex;align-items:center;gap:.35rem;background:var(--green-lt);border:1px solid #b2d8d2;color:var(--green);font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.25rem .72rem;border-radius:999px;margin-bottom:1.1rem}
+.hero h1{font-family:var(--font-h);font-weight:800;font-size:clamp(2.3rem,4.5vw,3.5rem);line-height:1.08;letter-spacing:-.035em;margin-bottom:1rem}
+.hero h1 em{font-style:normal;color:var(--green)}
+.hero-sub{color:var(--muted);font-size:.97rem;line-height:1.75;max-width:420px;margin-bottom:2rem}
+.hero-cta{display:flex;gap:.8rem;flex-wrap:wrap;margin-bottom:2.5rem}
+.hero-stats{display:flex;gap:2.2rem;flex-wrap:wrap}
+.stat-n{font-family:var(--font-h);font-size:1.6rem;font-weight:800}
+.stat-l{font-size:.76rem;color:var(--muted)}
+.hero-visual{position:relative;height:340px}
+.float-card{position:absolute;background:var(--white);border:1px solid var(--border);border-radius:13px;padding:.9rem 1rem;box-shadow:var(--shadow-lg);width:192px}
+.float-card:nth-child(1){top:0;left:10px;animation:float1 4s ease-in-out infinite}
+.float-card:nth-child(2){top:75px;right:0;animation:float2 4.5s ease-in-out infinite}
+.float-card:nth-child(3){bottom:0;left:28px;animation:float1 5s ease-in-out infinite}
+@keyframes float1{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes float2{0%,100%{transform:translateY(-5px)}50%{transform:translateY(5px)}}
+.fc-av{width:34px;height:34px;border-radius:50%;margin-bottom:.55rem;font-size:.8rem;display:grid;place-items:center;font-weight:700;color:white}
+.fc-name{font-size:.8rem;font-weight:600;margin-bottom:.12rem}
+.fc-uni{font-size:.7rem;color:var(--muted);margin-bottom:.45rem}
+.fc-tags{display:flex;gap:.28rem;flex-wrap:wrap}
+.fc-tag{font-size:.62rem;font-weight:600;padding:.15rem .45rem;border-radius:5px;background:var(--green-lt);color:var(--green)}
+.fc-match{font-size:.68rem;font-weight:700;color:var(--green);background:var(--green-lt);padding:.18rem .5rem;border-radius:999px;margin-top:.45rem;display:inline-block}
+.how{background:var(--white);border-top:1px solid var(--border);padding:5rem 2rem}
+.how-inner{max-width:980px;margin:0 auto}
+.steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.8rem}
+@media(max-width:660px){.steps-grid{grid-template-columns:1fr}}
+.step-card{border:1px solid var(--border);border-radius:15px;padding:1.5rem;background:var(--bg)}
+.step-num{width:34px;height:34px;border-radius:9px;background:var(--green);color:white;font-family:var(--font-h);font-size:.95rem;font-weight:800;display:grid;place-items:center;margin-bottom:.9rem}
+.step-card h3{font-family:var(--font-h);font-size:1rem;font-weight:700;margin-bottom:.4rem}
+.step-card p{font-size:.85rem;color:var(--muted);line-height:1.6}
+
+/* ════════════════════════════════════════════════════════════
+   PAGE: AUTH (signup / signin tabs)
+═══════════════════════════════════════════════════════════════ */
+#page-auth{min-height:calc(100vh - 57px);display:flex;align-items:flex-start;justify-content:center;padding:3rem 1.2rem}
+#page-auth.active{display:flex}
+.auth-shell{width:100%;max-width:500px}
+.auth-tabs{display:flex;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:.25rem;margin-bottom:1.2rem}
+.auth-tab{flex:1;padding:.5rem;border-radius:9px;border:none;background:transparent;font-size:.85rem;font-weight:600;color:var(--muted);transition:all .15s}
+.auth-tab.active{background:var(--white);color:var(--ink);box-shadow:var(--shadow)}
+.auth-form{display:none}.auth-form.active{display:block}
+.form-head{padding:1.5rem 1.8rem 1.1rem;border-bottom:1px solid var(--border)}
+.form-head h2{font-family:var(--font-h);font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin-bottom:.2rem}
+.form-head p{font-size:.83rem;color:var(--muted)}
+.progress-bar{height:3px;background:var(--border)}
+.progress-fill{height:100%;background:var(--green);transition:width .4s ease;width:33.3%}
+.form-body{padding:1.6rem 1.8rem}
+@media(max-width:500px){.form-body{padding:1.2rem}}
+.form-foot{padding:1rem 1.8rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;background:var(--bg)}
+.form-step{display:none}.form-step.active{display:block}
+.step-dots{display:flex;gap:.4rem}
+.step-dot{width:7px;height:7px;border-radius:50%;background:var(--border);transition:background .3s}
+.step-dot.active{background:var(--green)}
+/* course picker */
+.course-search-wrap{position:relative;margin-bottom:.7rem}
+.course-search-wrap svg{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);width:14px;height:14px;opacity:.45;pointer-events:none}
+#course-search{padding-left:2.1rem}
+.dept-filter{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.7rem}
+.dept-btn{font-size:.7rem;font-weight:600;padding:.22rem .6rem;border-radius:999px;border:1.5px solid var(--border);background:transparent;color:var(--muted);transition:all .15s}
+.dept-btn.active,.dept-btn:hover{border-color:var(--green);color:var(--green);background:var(--green-lt)}
+.course-list{max-height:190px;overflow-y:auto;border:1.5px solid var(--border);border-radius:9px;background:var(--bg)}
+.course-list::-webkit-scrollbar{width:4px}
+.course-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:999px}
+.ci{display:flex;align-items:center;justify-content:space-between;padding:.55rem .82rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s}
+.ci:last-child{border-bottom:none}
+.ci:hover,.ci.sel{background:var(--green-lt)}
+.ci-code{font-size:.68rem;font-weight:700;color:var(--green);letter-spacing:.05em;text-transform:uppercase}
+.ci-name{font-size:.82rem;font-weight:500}
+.ci-dept{font-size:.7rem;color:var(--muted)}
+.ci-check{width:19px;height:19px;border-radius:5px;border:1.5px solid var(--border);background:white;display:grid;place-items:center;flex-shrink:0;transition:all .15s}
+.ci.sel .ci-check{background:var(--green);border-color:var(--green)}
+.ci.sel .ci-check::after{content:'✓';font-size:.65rem;color:white;font-weight:700}
+.sel-tags{margin-top:.7rem;display:flex;flex-wrap:wrap;gap:.35rem;min-height:22px}
+.sel-tag{display:flex;align-items:center;gap:.3rem;background:var(--green-lt);border:1px solid #b2d8d2;color:var(--green);font-size:.73rem;font-weight:600;padding:.18rem .55rem;border-radius:6px}
+.sel-tag button{background:none;border:none;color:var(--green);font-size:.82rem;opacity:.7;padding:0}
+.sel-tag button:hover{opacity:1}
+.sel-count{font-size:.75rem;color:var(--muted);margin-top:.4rem}
+
+/* ════════════════════════════════════════════════════════════
+   PAGE: MATCHING ANIMATION
+═══════════════════════════════════════════════════════════════ */
+#page-matching{display:none;align-items:center;justify-content:center;min-height:calc(100vh - 57px)}
+#page-matching.active{display:flex}
+.matching-inner{text-align:center;max-width:360px;padding:2rem}
+.spinner{width:52px;height:52px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--green);animation:spin .9s linear infinite;margin:0 auto 1.4rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.matching-inner h2{font-family:var(--font-h);font-size:1.4rem;font-weight:800;margin-bottom:.4rem}
+.matching-inner p{color:var(--muted);font-size:.88rem}
+.msteps{margin-top:1.6rem;text-align:left;display:flex;flex-direction:column;gap:.55rem}
+.msr{display:flex;align-items:center;gap:.7rem;font-size:.83rem;color:var(--muted);transition:color .3s}
+.msr.done{color:var(--ink2)}.msr.act{color:var(--ink2)}
+.msr-icon{width:21px;height:21px;border-radius:50%;border:1.5px solid var(--border);display:grid;place-items:center;flex-shrink:0;font-size:.62rem;transition:all .3s}
+.msr.done .msr-icon{background:var(--green);border-color:var(--green);color:white}
+.msr.act .msr-icon{border-color:var(--green);color:var(--green);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ════════════════════════════════════════════════════════════
+   PAGE: HOME / DASHBOARD
+═══════════════════════════════════════════════════════════════ */
+.dash-banner{
+  background:linear-gradient(135deg,var(--green-dk) 0%,var(--green) 100%);
+  color:white;border-radius:16px;padding:1.8rem 2rem;margin-bottom:2rem;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;
+}
+.db-left h2{font-family:var(--font-h);font-size:1.4rem;font-weight:800;margin-bottom:.3rem}
+.db-left p{font-size:.85rem;opacity:.82}
+.db-stats{display:flex;gap:2rem}
+.db-stat-n{font-family:var(--font-h);font-size:1.6rem;font-weight:800}
+.db-stat-l{font-size:.73rem;opacity:.75}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:2rem}
+@media(max-width:640px){.dash-grid{grid-template-columns:1fr}}
+.dash-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1.3rem 1.4rem}
+.dash-card-title{font-family:var(--font-h);font-size:.95rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between}
+.dash-card-title a{font-size:.75rem;font-weight:500;color:var(--green);text-decoration:none}
+.dash-card-title a:hover{text-decoration:underline}
+/* pending requests in home */
+.req-item{display:flex;align-items:center;gap:.75rem;padding:.65rem 0;border-bottom:1px solid var(--border)}
+.req-item:last-child{border-bottom:none}
+.req-avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-h);font-size:.78rem;font-weight:700;color:white;flex-shrink:0}
+.req-info{flex:1;min-width:0}
+.req-name{font-size:.85rem;font-weight:600}
+.req-detail{font-size:.75rem;color:var(--muted)}
+.req-actions{display:flex;gap:.4rem}
+.btn-accept{font-size:.75rem;font-weight:700;padding:.3rem .7rem;border-radius:7px;border:none;background:var(--green);color:white;transition:background .15s}
+.btn-accept:hover{background:var(--green-dk)}
+.btn-decline{font-size:.75rem;font-weight:600;padding:.3rem .7rem;border-radius:7px;border:1.5px solid var(--border);background:transparent;color:var(--muted);transition:all .15s}
+.btn-decline:hover{border-color:var(--red);color:var(--red)}
+.empty-dash{font-size:.83rem;color:var(--muted);text-align:center;padding:1.2rem 0}
+
+/* ════════════════════════════════════════════════════════════
+   PAGE: FIND MATCHES
+═══════════════════════════════════════════════════════════════ */
+.filter-bar{display:flex;align-items:center;gap:.8rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.filter-bar label{font-size:.73rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.filter-pills{display:flex;gap:.38rem;flex-wrap:wrap;flex:1}
+.fpill{font-size:.76rem;font-weight:600;padding:.26rem .72rem;border-radius:999px;border:1.5px solid var(--border);background:transparent;color:var(--muted);transition:all .15s}
+.fpill.active,.fpill:hover{border-color:var(--green);color:var(--green);background:var(--green-lt)}
+.match-count{margin-left:auto;font-size:.78rem;color:var(--muted);background:var(--white);border:1px solid var(--border);padding:.26rem .75rem;border-radius:999px;white-space:nowrap}
+.match-count strong{color:var(--ink);font-weight:700}
+/* profile grid */
+#profile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem}
+.pcard{background:var(--white);border:1px solid var(--border);border-radius:15px;overflow:hidden;transition:transform .18s,box-shadow .18s;animation:cardIn .35s ease both}
+.pcard:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pc-top{height:65px;position:relative}
+.pc-av{width:50px;height:50px;border-radius:50%;border:3px solid var(--white);position:absolute;bottom:-25px;left:.9rem;display:grid;place-items:center;font-family:var(--font-h);font-size:.95rem;font-weight:800;color:white}
+.pc-dot{position:absolute;bottom:-22px;left:calc(.9rem + 34px);width:11px;height:11px;border-radius:50%;border:2px solid var(--white)}
+.pc-dot.online{background:#22c55e}.pc-dot.away{background:#f59e0b}.pc-dot.offline{background:#94a3b8}
+.pc-body{padding:2rem .95rem .95rem}
+.pc-name{font-family:var(--font-h);font-size:.95rem;font-weight:700;margin-bottom:.1rem}
+.pc-meta{font-size:.75rem;color:var(--muted);margin-bottom:.4rem}
+.pc-bio{font-size:.79rem;color:var(--ink2);line-height:1.5;margin-bottom:.75rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.match-bar-wrap{margin-bottom:.7rem}
+.mbl{display:flex;justify-content:space-between;font-size:.69rem;margin-bottom:.25rem}
+.mbl span{color:var(--muted)}.mbl strong{color:var(--green);font-weight:700}
+.match-bar{height:4px;background:var(--border);border-radius:999px;overflow:hidden}
+.match-bar-fill{height:100%;background:var(--green);border-radius:999px;transition:width 1s ease;width:0}
+.shared-tags{display:flex;flex-wrap:wrap;gap:.28rem;margin-bottom:.8rem}
+.stag{font-size:.65rem;font-weight:600;padding:.16rem .48rem;border-radius:5px;background:var(--green-lt);color:var(--green);border:1px solid #c0ddd9}
+/* card action buttons */
+.pc-actions{display:flex;flex-direction:column;gap:.4rem}
+.pc-actions-row{display:flex;gap:.4rem}
+.btn-connect{flex:1;font-size:.78rem;font-weight:700;padding:.45rem;border-radius:7px;border:none;background:var(--green);color:white;transition:all .15s}
+.btn-connect:hover{background:var(--green-dk)}
+.btn-connect.pending{background:var(--yellow-lt);color:#b37d00;border:1.5px solid #f0d96a;pointer-events:none}
+.btn-connect.connected{background:var(--green-lt);color:var(--green);border:1.5px solid #b2d8d2;pointer-events:none}
+.btn-connect.incoming{background:var(--blue-lt);color:var(--blue);border:1.5px solid #aac4f5}
+/* WhatsApp button */
+.btn-whatsapp{
+  width:100%;font-size:.78rem;font-weight:700;padding:.44rem;border-radius:7px;
+  border:none;background:#25D366;color:white;transition:all .15s;
+  display:flex;align-items:center;justify-content:center;gap:.35rem;
+}
+.btn-whatsapp:hover{background:#1da851}
+.btn-whatsapp svg{width:14px;height:14px;fill:currentColor}
+.btn-whatsapp.no-number{background:var(--bg);color:var(--muted);border:1.5px solid var(--border);pointer-events:none}
+#no-matches{display:none;text-align:center;padding:4rem 2rem;grid-column:1/-1}
+#no-matches h3{font-family:var(--font-h);font-size:1.15rem;font-weight:700;margin-bottom:.4rem}
+#no-matches p{font-size:.85rem;color:var(--muted)}
+
+/* ════════════════════════════════════════════════════════════
+   PAGE: MY CONNECTIONS
+═══════════════════════════════════════════════════════════════ */
+.connections-tabs{display:flex;gap:.35rem;margin-bottom:1.5rem;border-bottom:2px solid var(--border);padding-bottom:.1rem}
+.ctab{font-size:.85rem;font-weight:600;padding:.45rem .9rem;border:none;background:transparent;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .15s}
+.ctab.active{color:var(--green);border-bottom-color:var(--green)}
+.ctab-pane{display:none}.ctab-pane.active{display:block}
+/* connection card */
+.conn-card{display:flex;align-items:center;gap:.9rem;padding:1rem 1.1rem;background:var(--white);border:1px solid var(--border);border-radius:12px;margin-bottom:.7rem;transition:box-shadow .15s}
+.conn-card:hover{box-shadow:var(--shadow)}
+.conn-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-h);font-size:.9rem;font-weight:700;color:white;flex-shrink:0}
+.conn-info{flex:1;min-width:0}
+.conn-name{font-size:.9rem;font-weight:600}
+.conn-meta{font-size:.76rem;color:var(--muted)}
+.conn-courses{display:flex;gap:.28rem;flex-wrap:wrap;margin-top:.3rem}
+.conn-tag{font-size:.64rem;font-weight:600;padding:.14rem .44rem;border-radius:5px;background:var(--green-lt);color:var(--green)}
+.conn-actions{display:flex;gap:.4rem;flex-shrink:0}
+.btn-wa-sm{font-size:.75rem;font-weight:700;padding:.35rem .75rem;border-radius:7px;border:none;background:#25D366;color:white;display:flex;align-items:center;gap:.28rem}
+.btn-wa-sm:hover{background:#1da851}
+.btn-wa-sm svg{width:13px;height:13px;fill:currentColor}
+.btn-remove{font-size:.75rem;font-weight:600;padding:.35rem .75rem;border-radius:7px;border:1.5px solid var(--border);background:transparent;color:var(--muted)}
+.btn-remove:hover{border-color:var(--red);color:var(--red)}
+/* incoming request card */
+.req-card{display:flex;align-items:center;gap:.9rem;padding:1rem 1.1rem;background:var(--blue-lt);border:1px solid #b8d0f7;border-radius:12px;margin-bottom:.7rem}
+.req-card .conn-av{background:var(--blue)}
+
+/* ════════════════════════════════════════════════════════════
+   PAGE: MY PROFILE
+═══════════════════════════════════════════════════════════════ */
+.profile-layout{display:grid;grid-template-columns:280px 1fr;gap:1.5rem;align-items:start}
+@media(max-width:700px){.profile-layout{grid-template-columns:1fr}}
+.profile-sidebar{background:var(--white);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.profile-cover{height:80px;background:linear-gradient(135deg,var(--green-dk),var(--green-mid,#21a68f))}
+.profile-av-wrap{padding:0 1.2rem;margin-top:-28px;margin-bottom:.8rem}
+.profile-av-lg{width:56px;height:56px;border-radius:50%;border:3px solid var(--white);display:grid;place-items:center;font-family:var(--font-h);font-size:1.1rem;font-weight:800;color:white}
+.profile-sidebar-body{padding:0 1.2rem 1.4rem}
+.profile-name{font-family:var(--font-h);font-size:1.05rem;font-weight:800;margin-bottom:.15rem}
+.profile-detail{font-size:.8rem;color:var(--muted);margin-bottom:.8rem}
+.profile-stat-row{display:flex;gap:1.2rem;padding:.8rem 0;border-top:1px solid var(--border)}
+.ps-n{font-family:var(--font-h);font-size:1.2rem;font-weight:800}
+.ps-l{font-size:.72rem;color:var(--muted)}
+.profile-main{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:1.5rem}
+.profile-section{margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.profile-section:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none}
+.profile-section h3{font-family:var(--font-h);font-size:.95rem;font-weight:700;margin-bottom:.9rem;display:flex;justify-content:space-between;align-items:center}
+.edit-btn{font-size:.75rem;font-weight:600;color:var(--green);background:none;border:none;padding:0}
+.profile-tags{display:flex;flex-wrap:wrap;gap:.4rem}
+.ptag{font-size:.75rem;font-weight:600;padding:.22rem .6rem;border-radius:7px;background:var(--green-lt);color:var(--green);border:1px solid #b2d8d2}
+
+/* ════════════════════════════════════════════════════════════
+   PAGE: STUDY ROOM
+═══════════════════════════════════════════════════════════════ */
+.study-room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.1rem}
+.room-card{background:var(--white);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:transform .15s,box-shadow .15s}
+.room-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.room-top{height:6px}
+.room-body{padding:1.2rem 1.2rem 1rem}
+.room-course{font-size:.7rem;font-weight:700;color:var(--green);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.3rem}
+.room-name{font-family:var(--font-h);font-size:1rem;font-weight:700;margin-bottom:.35rem}
+.room-desc{font-size:.8rem;color:var(--muted);line-height:1.55;margin-bottom:.9rem}
+.room-members{display:flex;align-items:center;gap:.5rem;margin-bottom:.85rem}
+.room-av-stack{display:flex}
+.room-av{width:24px;height:24px;border-radius:50%;border:2px solid var(--white);display:grid;place-items:center;font-size:.55rem;font-weight:700;color:white;margin-left:-6px}
+.room-av:first-child{margin-left:0}
+.room-member-count{font-size:.76rem;color:var(--muted)}
+.room-actions{display:flex;gap:.5rem}
+.btn-join{flex:1;font-size:.8rem;font-weight:700;padding:.46rem;border-radius:8px;border:none;background:var(--green);color:white;transition:background .15s}
+.btn-join:hover{background:var(--green-dk)}
+.btn-join.joined{background:var(--green-lt);color:var(--green);border:1.5px solid #b2d8d2}
+/* room colors */
+.rc-green{background:var(--green)}.rc-blue{background:var(--blue)}.rc-amber{background:var(--amber)}.rc-purple{background:#7c3aed}.rc-red{background:var(--red)}.rc-teal{background:#0891b2}
+
+/* ════════════════════════════════════════════════════════════
+   PAGE: ABOUT
+═══════════════════════════════════════════════════════════════ */
+.about-hero{text-align:center;padding:4rem 2rem 3rem;max-width:680px;margin:0 auto}
+.about-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem}
+@media(max-width:620px){.about-grid{grid-template-columns:1fr}}
+.about-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:1.5rem;text-align:center}
+.about-icon{font-size:1.8rem;margin-bottom:.8rem}
+.about-card h3{font-family:var(--font-h);font-size:1rem;font-weight:700;margin-bottom:.4rem}
+.about-card p{font-size:.85rem;color:var(--muted);line-height:1.6}
+
+/* ════════════════════════════════════════════════════════════
+   NOTIFICATIONS DROPDOWN
+═══════════════════════════════════════════════════════════════ */
+.notif-dropdown{
+  position:absolute;top:calc(100% + .6rem);right:0;width:320px;
+  background:var(--white);border:1px solid var(--border);border-radius:14px;
+  box-shadow:var(--shadow-lg);z-index:500;overflow:hidden;
+}
+.notif-head{padding:.9rem 1.1rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.notif-head h4{font-family:var(--font-h);font-size:.9rem;font-weight:700}
+.notif-mark-all{font-size:.75rem;color:var(--green);background:none;border:none;cursor:pointer}
+.notif-item{display:flex;gap:.7rem;padding:.8rem 1.1rem;border-bottom:1px solid var(--border);transition:background .12s;cursor:pointer}
+.notif-item:last-child{border-bottom:none}
+.notif-item:hover{background:var(--bg)}
+.notif-item.unread{background:var(--green-lt)}
+.notif-av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:.7rem;font-weight:700;color:white;flex-shrink:0}
+.notif-text{font-size:.8rem;color:var(--ink2);line-height:1.45}
+.notif-time{font-size:.7rem;color:var(--muted);margin-top:.2rem}
+.notif-empty{padding:1.5rem;text-align:center;font-size:.83rem;color:var(--muted)}
+.notif-wrapper{position:relative}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ NAV ═══════════════════════════════════════ -->
+<nav id="main-nav">
+  <a class="logo" href="#" onclick="nav('home');return false">
+    <span class="logo-mark">
+      <svg viewBox="0 0 20 20"><path d="M10 2C5.6 2 2 5.6 2 10s3.6 8 8 8 8-3.6 8-8-3.6-8-8-8zm0 3c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm0 9.2c-2.7 0-5-.7-5-2.1 0-1.4 2.3-2.1 5-2.1s5 .7 5 2.1c0 1.4-2.3 2.1-5 2.1z"/></svg>
+    </span>
+    CourseConnect
+  </a>
+
+  <!-- logged-out links -->
+  <div class="nav-links" id="nav-public">
+    <button class="nav-link" onclick="nav('landing')">Home</button>
+    <button class="nav-link" onclick="nav('about')">About</button>
+  </div>
+
+  <!-- logged-in links -->
+  <div class="nav-links hidden" id="nav-private">
+    <button class="nav-link" id="nl-home"        onclick="nav('home')">Home</button>
+    <button class="nav-link" id="nl-about"       onclick="nav('about')">About</button>
+    <button class="nav-link" id="nl-profile"     onclick="nav('profile')">My Profile</button>
+    <button class="nav-link" id="nl-connections" onclick="nav('connections')">My Connections</button>
+    <button class="nav-link" id="nl-matches"     onclick="nav('matches')">Find Matches</button>
+    <button class="nav-link" id="nl-study"       onclick="nav('study')">Study Room</button>
+  </div>
+
+  <!-- logged-out actions -->
+  <div class="nav-right" id="nav-auth-btns">
+    <button class="btn-sm" onclick="openAuth('signin')">Sign in</button>
+    <button class="btn-sm-fill" onclick="openAuth('signup')">Join Free</button>
+  </div>
+
+  <!-- logged-in actions -->
+  <div class="nav-right hidden" id="nav-user-area">
+    <div class="notif-wrapper">
+      <button class="notif-btn" id="notif-btn" onclick="toggleNotifDropdown()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-badge hidden" id="notif-badge">0</span>
+      </button>
+      <div class="notif-dropdown hidden" id="notif-dropdown">
+        <div class="notif-head"><h4>Notifications</h4><button class="notif-mark-all" onclick="markAllRead()">Mark all read</button></div>
+        <div id="notif-list"><div class="notif-empty">No notifications yet</div></div>
+      </div>
+    </div>
+    <div class="nav-avatar" id="nav-avatar" onclick="nav('profile')" title="My Profile"></div>
+    <button class="btn-sm" onclick="logout()">Sign out</button>
+  </div>
+</nav>
+
+<div id="toast"></div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: LANDING
+════════════════════════════════════════════════════════════════ -->
+<div id="page-landing" class="page active">
+  <section class="hero">
+    <div>
+      <div class="hero-tag">✦ For students, by students</div>
+      <h1>Find your <em>study crew</em><br>in seconds</h1>
+      <p class="hero-sub">Sign up, pick your courses — CourseConnect matches you with classmates studying for the exact same exams. Connect, approve, and study together.</p>
+      <div class="hero-cta">
+        <button class="btn btn-lg" onclick="openAuth('signup')">Get matched free ›</button>
+        <button class="btn btn-lg btn-outline" onclick="demoLogin()">See a demo</button>
+      </div>
+      <div class="hero-stats">
+        <div><div class="stat-n">2,400+</div><div class="stat-l">Students matched</div></div>
+        <div><div class="stat-n">180+</div><div class="stat-l">Courses covered</div></div>
+        <div><div class="stat-n">94%</div><div class="stat-l">Find a partner</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="float-card"><div class="fc-av" style="background:#18806e">AO</div><div class="fc-name">Amara Osei</div><div class="fc-uni">Makerere · Year 2</div><div class="fc-tags"><span class="fc-tag">CS101</span><span class="fc-tag">MATH201</span></div><div class="fc-match">✓ 2 shared courses</div></div>
+      <div class="float-card"><div class="fc-av" style="background:#2d6be4">JK</div><div class="fc-name">James Kiprotich</div><div class="fc-uni">MUBS · Year 3</div><div class="fc-tags"><span class="fc-tag">PHYS101</span><span class="fc-tag">CS201</span></div><div class="fc-match">✓ 1 shared course</div></div>
+      <div class="float-card"><div class="fc-av" style="background:#9333ea">FH</div><div class="fc-name">Fatima Al-Hassan</div><div class="fc-uni">Kyambogo · Year 1</div><div class="fc-tags"><span class="fc-tag">BIO101</span><span class="fc-tag">CHEM101</span></div><div class="fc-match">✓ 3 shared courses</div></div>
+    </div>
+  </section>
+  <section class="how">
+    <div class="how-inner">
+      <div class="section-eyebrow">How it works</div>
+      <div class="section-title">Match, connect, study together</div>
+      <div class="steps-grid">
+        <div class="step-card"><div class="step-num">1</div><h3>Create your profile</h3><p>Sign up with your name, university, year, and WhatsApp number. Takes under 60 seconds.</p></div>
+        <div class="step-card"><div class="step-num">2</div><h3>Select your courses</h3><p>Search by code, name, or department. Pick every course you're enrolled in this semester.</p></div>
+        <div class="step-card"><div class="step-num">3</div><h3>Send connection requests</h3><p>Browse matches ranked by shared courses. Send a request — the other student must approve before you're connected.</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: ABOUT
+════════════════════════════════════════════════════════════════ -->
+<div id="page-about" class="page">
+  <div class="about-hero">
+    <div class="section-eyebrow">About CourseConnect</div>
+    <div class="section-title">Built to end studying alone</div>
+    <p class="section-sub">CourseConnect was built for African university students who struggle to find study partners in large lecture halls. We use your course registrations to intelligently surface the most relevant peers — so you spend less time searching and more time studying.</p>
+    <div class="about-grid">
+      <div class="about-card"><div class="about-icon">🎯</div><h3>Smart Matching</h3><p>Our engine compares course IDs across all registered students and ranks matches by how many courses you share.</p></div>
+      <div class="about-card"><div class="about-icon">🔒</div><h3>Consent-Based</h3><p>Connection requests must be approved by the other student. You control who is in your study network.</p></div>
+      <div class="about-card"><div class="about-icon">💬</div><h3>WhatsApp-First</h3><p>Once connected, reach study partners instantly via WhatsApp — the platform most students already use daily.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: AUTH
+════════════════════════════════════════════════════════════════ -->
+<div id="page-auth" class="page">
+  <div class="auth-shell">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-signup" onclick="switchAuthTab('signup')">Create account</button>
+      <button class="auth-tab" id="tab-signin" onclick="switchAuthTab('signin')">Sign in</button>
+    </div>
+
+    <!-- SIGN UP -->
+    <div class="card auth-form active" id="auth-signup">
+      <div class="form-head">
+        <h2 id="signup-title">Create your profile</h2>
+        <p id="signup-sub">Step 1 of 3 — Basic info</p>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="signup-progress"></div></div>
+      <div class="form-body">
+        <!-- Step 1 -->
+        <div class="form-step active" id="su-step-1">
+          <div class="row-2">
+            <div class="field" id="f-fn"><label>First name</label><input id="su-fn" placeholder="Amara" autocomplete="given-name"/><div class="field-error">Required</div></div>
+            <div class="field" id="f-ln"><label>Last name</label><input id="su-ln" placeholder="Osei" autocomplete="family-name"/><div class="field-error">Required</div></div>
+          </div>
+          <div class="field" id="f-em"><label>Email</label><input type="email" id="su-email" placeholder="you@university.edu"/><div class="field-error">Enter a valid email</div></div>
+          <div class="field" id="f-pw"><label>Password</label><input type="password" id="su-pw" placeholder="Min. 6 characters"/><div class="field-error">Min. 6 characters</div></div>
+          <div class="row-2">
+            <div class="field" id="f-uni"><label>University</label>
+              <select id="su-uni">
+                <option value="">Select…</option>
+                <option>Makerere University</option>
+                <option>Makerere University Business School (MUBS)</option>
+                <option>Kyambogo University</option>
+                <option>Uganda Christian University (UCU)</option>
+                <option>Kampala International University</option>
+                <option>Uganda Martyrs University</option>
+                <option>Busitema University</option>
+                <option>Mbarara University of Science & Technology</option>
+                <option>Other</option>
+              </select>
+              <div class="field-error">Required</div>
+            </div>
+            <div class="field" id="f-yr"><label>Year</label>
+              <select id="su-year">
+                <option value="">Select…</option>
+                <option>Year 1</option><option>Year 2</option><option>Year 3</option>
+                <option>Year 4</option><option>Year 5</option><option>Postgraduate</option>
+              </select>
+              <div class="field-error">Required</div>
+            </div>
+          </div>
+          <div class="field">
+            <label>WhatsApp number <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(optional)</span></label>
+            <div class="whatsapp-field">
+              <span class="wp-prefix">+</span>
+              <input id="su-wa" type="tel" placeholder="256700123456" autocomplete="tel"/>
+            </div>
+            <div class="field-hint">Include country code. Study partners will use this to reach you directly on WhatsApp.</div>
+          </div>
+        </div>
+        <!-- Step 2 -->
+        <div class="form-step" id="su-step-2">
+          <div class="field">
+            <label>Select your enrolled courses</label>
+            <p class="field-hint" style="margin-bottom:.7rem">Pick every course you're taking this semester. We use these to find your matches.</p>
+            <div class="course-search-wrap">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m14 14 3 3" stroke-linecap="round"/></svg>
+              <input type="text" id="course-search" placeholder="Search by name or code…" oninput="filterCourses()" autocomplete="off"/>
+            </div>
+            <div class="dept-filter" id="dept-filter"></div>
+            <div class="course-list" id="course-list"></div>
+            <div class="sel-tags" id="sel-display"></div>
+            <div class="sel-count" id="sel-count">0 courses selected</div>
+            <div id="course-error" style="font-size:.74rem;color:var(--red);margin-top:.3rem;display:none">Select at least one course</div>
+          </div>
+        </div>
+        <!-- Step 3 -->
+        <div class="form-step" id="su-step-3">
+          <div class="field">
+            <label>Short bio <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">(optional)</span></label>
+            <input id="su-bio" placeholder="e.g. Night owl, love group problem-solving ☕" maxlength="90"/>
+            <div class="field-hint">90 chars max.</div>
+          </div>
+          <div class="field">
+            <label>Study preference</label>
+            <select id="su-pref"><option value="">No preference</option><option>In-person</option><option>Online / virtual</option><option>Both</option></select>
+          </div>
+          <div class="field">
+            <label>Availability</label>
+            <select id="su-avail"><option value="">Not specified</option><option>Weekday mornings</option><option>Weekday evenings</option><option>Weekends</option><option>Flexible</option></select>
+          </div>
+          <div style="background:var(--green-lt);border:1px solid #b2d8d2;border-radius:9px;padding:.85rem 1rem;font-size:.82rem;color:var(--green-dk)">
+            ✓ Almost done! Click <strong>Create account</strong> to save your profile and find matches.
+          </div>
+        </div>
+      </div>
+      <div class="form-foot">
+        <div class="step-dots">
+          <div class="step-dot active" id="sd-1"></div>
+          <div class="step-dot" id="sd-2"></div>
+          <div class="step-dot" id="sd-3"></div>
+        </div>
+        <div style="display:flex;gap:.6rem">
+          <button class="btn btn-outline hidden" id="su-back" onclick="suPrev()">← Back</button>
+          <button class="btn" id="su-next" onclick="suNext()">Continue →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIGN IN -->
+    <div class="card auth-form" id="auth-signin">
+      <div class="form-head"><h2>Welcome back</h2><p>Sign in to your CourseConnect account</p></div>
+      <div class="form-body">
+        <div class="field" id="si-f-em"><label>Email</label><input type="email" id="si-email" placeholder="you@university.edu"/><div class="field-error">Enter your email</div></div>
+        <div class="field" id="si-f-pw"><label>Password</label><input type="password" id="si-pw" placeholder="Your password"/><div class="field-error">Enter your password</div></div>
+        <div style="background:var(--amber-lt);border:1px solid #f0c99a;border-radius:9px;padding:.75rem 1rem;font-size:.8rem;color:var(--amber);margin-top:.3rem">
+          💡 Demo: use any email you signed up with, or click <strong>"See a demo"</strong> on the home page.
+        </div>
+      </div>
+      <div class="form-foot" style="justify-content:flex-end">
+        <button class="btn" onclick="doSignin()">Sign in →</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: MATCHING ANIMATION
+════════════════════════════════════════════════════════════════ -->
+<div id="page-matching" class="page">
+  <div class="matching-inner">
+    <div class="spinner"></div>
+    <h2>Setting up your account…</h2>
+    <p>Searching for students sharing your courses.</p>
+    <div class="msteps">
+      <div class="msr" id="msr-1"><div class="msr-icon">1</div><span>Saving credentials to storage</span></div>
+      <div class="msr" id="msr-2"><div class="msr-icon">2</div><span>Indexing your course IDs</span></div>
+      <div class="msr" id="msr-3"><div class="msr-icon">3</div><span>Searching database for matches</span></div>
+      <div class="msr" id="msr-4"><div class="msr-icon">4</div><span>Ranking by shared courses</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: HOME (dashboard)
+════════════════════════════════════════════════════════════════ -->
+<div id="page-home" class="page">
+  <div class="page-wrap">
+    <div class="dash-banner">
+      <div class="db-left">
+        <h2 id="home-greeting">Welcome back!</h2>
+        <p id="home-sub">Here's what's happening in your study network.</p>
+      </div>
+      <div class="db-stats">
+        <div><div class="db-stat-n" id="home-stat-matches">0</div><div class="db-stat-l">Potential matches</div></div>
+        <div><div class="db-stat-n" id="home-stat-connections">0</div><div class="db-stat-l">Connections</div></div>
+        <div><div class="db-stat-n" id="home-stat-pending">0</div><div class="db-stat-l">Pending requests</div></div>
+      </div>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-card">
+        <div class="dash-card-title">Incoming Requests <a href="#" onclick="nav('connections');return false">View all</a></div>
+        <div id="home-requests"><div class="empty-dash">No pending requests 🎉</div></div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-title">Your Courses</div>
+        <div id="home-my-courses" style="display:flex;flex-wrap:wrap;gap:.4rem"></div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-title">Top Matches <a href="#" onclick="nav('matches');return false">Find more</a></div>
+        <div id="home-top-matches"></div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-title">Study Rooms <a href="#" onclick="nav('study');return false">Browse all</a></div>
+        <div id="home-rooms"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: FIND MATCHES
+════════════════════════════════════════════════════════════════ -->
+<div id="page-matches" class="page">
+  <div class="page-wrap">
+    <div style="margin-bottom:1.5rem">
+      <div class="section-eyebrow">Find Matches</div>
+      <div class="section-title">Students sharing your courses</div>
+      <p class="section-sub">Send a connection request — the student will need to approve it before you're connected.</p>
+    </div>
+    <div class="filter-bar">
+      <label>Filter</label>
+      <div class="filter-pills" id="filter-pills"></div>
+      <div class="match-count"><strong id="match-count">0</strong> matches</div>
+    </div>
+    <div id="profile-grid">
+      <div id="no-matches" style="display:none;text-align:center;padding:3.5rem 2rem;grid-column:1/-1">
+        <h3 style="font-family:var(--font-h);font-size:1.1rem;font-weight:700;margin-bottom:.4rem">No matches for this filter</h3>
+        <p style="font-size:.85rem;color:var(--muted)">Try a different course or clear the filter.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: MY CONNECTIONS
+════════════════════════════════════════════════════════════════ -->
+<div id="page-connections" class="page">
+  <div class="page-wrap">
+    <div style="margin-bottom:1.5rem">
+      <div class="section-eyebrow">My Connections</div>
+      <div class="section-title">Your study network</div>
+    </div>
+    <div class="connections-tabs">
+      <button class="ctab active" onclick="switchConnTab('connected',this)">Connected <span id="ct-connected-count" style="font-size:.75rem;opacity:.6"></span></button>
+      <button class="ctab" onclick="switchConnTab('incoming',this)">Incoming Requests <span id="ct-incoming-count" style="font-size:.75rem;opacity:.6"></span></button>
+      <button class="ctab" onclick="switchConnTab('sent',this)">Sent Requests <span id="ct-sent-count" style="font-size:.75rem;opacity:.6"></span></button>
+    </div>
+    <div class="ctab-pane active" id="ct-connected">
+      <div id="conn-connected-list"></div>
+    </div>
+    <div class="ctab-pane" id="ct-incoming">
+      <div id="conn-incoming-list"></div>
+    </div>
+    <div class="ctab-pane" id="ct-sent">
+      <div id="conn-sent-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: MY PROFILE
+════════════════════════════════════════════════════════════════ -->
+<div id="page-profile" class="page">
+  <div class="page-wrap">
+    <div style="margin-bottom:1.5rem">
+      <div class="section-eyebrow">My Profile</div>
+      <div class="section-title">Your public study profile</div>
+    </div>
+    <div class="profile-layout">
+      <div class="profile-sidebar">
+        <div class="profile-cover"></div>
+        <div class="profile-av-wrap"><div class="profile-av-lg" id="prof-av"></div></div>
+        <div class="profile-sidebar-body">
+          <div class="profile-name" id="prof-name"></div>
+          <div class="profile-detail" id="prof-detail"></div>
+          <div id="prof-wa" style="font-size:.8rem;color:#25D366;margin-top:.3rem;display:none">
+            📱 <span id="prof-wa-num"></span>
+          </div>
+          <div class="profile-stat-row">
+            <div><div class="ps-n" id="prof-stat-conn">0</div><div class="ps-l">Connections</div></div>
+            <div><div class="ps-n" id="prof-stat-courses">0</div><div class="ps-l">Courses</div></div>
+            <div><div class="ps-n" id="prof-stat-matches">0</div><div class="ps-l">Matches</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="profile-main">
+        <div class="profile-section">
+          <h3>About <button class="edit-btn" onclick="openEditProfile()">Edit ✏</button></h3>
+          <div id="prof-bio" style="font-size:.88rem;color:var(--ink2);line-height:1.65"></div>
+          <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:.8rem">
+            <div style="font-size:.8rem;color:var(--muted)">📚 <span id="prof-pref"></span></div>
+            <div style="font-size:.8rem;color:var(--muted)">🕐 <span id="prof-avail"></span></div>
+          </div>
+        </div>
+        <div class="profile-section">
+          <h3>My Courses</h3>
+          <div class="profile-tags" id="prof-courses"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE: STUDY ROOM
+════════════════════════════════════════════════════════════════ -->
+<div id="page-study" class="page">
+  <div class="page-wrap">
+    <div style="margin-bottom:1.8rem">
+      <div class="section-eyebrow">Study Room</div>
+      <div class="section-title">Join a group study room</div>
+      <p class="section-sub">Study rooms are organised by course. Join a room to study alongside classmates. Rooms relevant to your courses are highlighted.</p>
+    </div>
+    <div class="study-room-grid" id="study-room-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MODAL: EDIT PROFILE
+════════════════════════════════════════════════════════════════ -->
+<div id="modal-edit" class="modal-overlay hidden" onclick="closeModal('modal-edit')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head"><h3>Edit Profile</h3><button class="modal-close" onclick="closeModal('modal-edit')">×</button></div>
+    <div class="modal-body">
+      <div class="field"><label>Bio</label><textarea id="edit-bio" rows="2" maxlength="90" style="resize:none"></textarea></div>
+      <div class="field"><label>WhatsApp number</label><div class="whatsapp-field"><span class="wp-prefix">+</span><input id="edit-wa" type="tel" placeholder="256700123456"/></div></div>
+      <div class="row-2">
+        <div class="field"><label>Study preference</label><select id="edit-pref"><option value="">No preference</option><option>In-person</option><option>Online / virtual</option><option>Both</option></select></div>
+        <div class="field"><label>Availability</label><select id="edit-avail"><option value="">Not specified</option><option>Weekday mornings</option><option>Weekday evenings</option><option>Weekends</option><option>Flexible</option></select></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modal-edit')">Cancel</button>
+      <button class="btn" onclick="saveEditProfile()">Save changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MODAL: INCOMING REQUEST (from match card)
+════════════════════════════════════════════════════════════════ -->
+<div id="modal-incoming" class="modal-overlay hidden" onclick="closeModal('modal-incoming')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-head"><h3>Connection Request</h3><button class="modal-close" onclick="closeModal('modal-incoming')">×</button></div>
+    <div class="modal-body">
+      <p style="font-size:.88rem;color:var(--ink2);line-height:1.65" id="incoming-text"></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="respondRequest(false)">Decline</button>
+      <button class="btn" onclick="respondRequest(true)">Accept ✓</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   DATABASE (simulated — stored in localStorage)
+══════════════════════════════════════════════════════════ */
+const COURSES_DB = [
+  {id:"CS101",  name:"Intro to Computer Science",    dept:"Computer Science"},
+  {id:"CS201",  name:"Data Structures & Algorithms", dept:"Computer Science"},
+  {id:"CS301",  name:"Operating Systems",            dept:"Computer Science"},
+  {id:"CS401",  name:"Machine Learning",             dept:"Computer Science"},
+  {id:"CS501",  name:"Web Development",              dept:"Computer Science"},
+  {id:"MATH101",name:"Calculus I",                   dept:"Mathematics"},
+  {id:"MATH201",name:"Linear Algebra",               dept:"Mathematics"},
+  {id:"MATH301",name:"Discrete Mathematics",         dept:"Mathematics"},
+  {id:"MATH401",name:"Probability & Statistics",     dept:"Mathematics"},
+  {id:"PHYS101",name:"Physics I: Mechanics",         dept:"Physics"},
+  {id:"PHYS201",name:"Electromagnetism",             dept:"Physics"},
+  {id:"BIO101", name:"Cell Biology",                 dept:"Biology"},
+  {id:"BIO201", name:"Genetics & Genomics",          dept:"Biology"},
+  {id:"CHEM101",name:"General Chemistry",            dept:"Chemistry"},
+  {id:"CHEM201",name:"Organic Chemistry",            dept:"Chemistry"},
+  {id:"ECON101",name:"Microeconomics",               dept:"Economics"},
+  {id:"ECON201",name:"Macroeconomics",               dept:"Economics"},
+  {id:"ENG101", name:"Academic Writing",             dept:"English"},
+  {id:"ENG201", name:"Literature & Composition",     dept:"English"},
+  {id:"PSY101", name:"Intro to Psychology",          dept:"Psychology"},
+  {id:"SOC101", name:"Principles of Sociology",      dept:"Sociology"},
+  {id:"BUS201", name:"Business Management",          dept:"Business"},
+  {id:"BUS301", name:"Marketing Fundamentals",       dept:"Business"},
+  {id:"LAW101", name:"Introduction to Law",          dept:"Law"},
+  {id:"MED101", name:"Human Anatomy",                dept:"Medicine"},
+];
+
+// Seed students that always exist in the "global" DB
+const SEED_STUDENTS = [
+  {id:"seed-1", name:"Amara Osei",       email:"amara@mak.ac.ug",     password:"demo",  university:"Makerere University",   year:"Year 2", courses:["CS101","MATH101","PHYS101","ECON101"],  bio:"Love collaborative study sessions ☕",     whatsapp:"256700111001", color:"#18806e",status:"online"},
+  {id:"seed-2", name:"James Kiprotich",  email:"james@mubs.ac.ug",    password:"demo",  university:"MUBS",                  year:"Year 3", courses:["CS201","CS301","MATH201","CS501"],      bio:"Night owl coder, coffee is fuel",          whatsapp:"256700111002", color:"#2d6be4",status:"online"},
+  {id:"seed-3", name:"Fatima Al-Hassan", email:"fatima@kyu.ac.ug",    password:"demo",  university:"Kyambogo University",   year:"Year 1", courses:["MATH101","BIO101","CHEM101","MED101"],  bio:"Pre-med, group study is essential 🩺",     whatsapp:"256700111003", color:"#9333ea",status:"away"},
+  {id:"seed-4", name:"David Ssemakula",  email:"david@mak.ac.ug",     password:"demo",  university:"Makerere University",   year:"Year 2", courses:["CS101","CS201","ECON101","MATH301"],    bio:"Building the future one commit at a time", whatsapp:"",             color:"#c2410c",status:"online"},
+  {id:"seed-5", name:"Grace Nakato",     email:"grace@ucu.ac.ug",     password:"demo",  university:"UCU",                   year:"Year 4", courses:["CS401","MATH201","ECON201","CS301"],    bio:"Final year — let's ace these exams!",      whatsapp:"256700111005", color:"#be185d",status:"offline"},
+  {id:"seed-6", name:"Tobias Müller",    email:"tobias@kiu.ac.ug",    password:"demo",  university:"Kampala International", year:"Year 2", courses:["PHYS101","PHYS201","MATH101","MATH401"],bio:"Physics nerd & guitar player 🎸",          whatsapp:"256700111006", color:"#0369a1",status:"online"},
+  {id:"seed-7", name:"Naledi Dlamini",   email:"naledi@mak.ac.ug",    password:"demo",  university:"Makerere University",   year:"Year 1", courses:["ENG101","PSY101","SOC101","ENG201"],    bio:"Social sciences explorer 📚",             whatsapp:"256700111007", color:"#7c3aed",status:"away"},
+  {id:"seed-8", name:"Chen Wei",         email:"chen@mubs.ac.ug",     password:"demo",  university:"MUBS",                  year:"Year 3", courses:["BUS201","ECON101","ECON201","BUS301"],  bio:"Future entrepreneur, love case studies",   whatsapp:"256700111008", color:"#b45309",status:"online"},
+  {id:"seed-9", name:"Aisha Kamara",     email:"aisha@kyu.ac.ug",     password:"demo",  university:"Kyambogo University",   year:"Year 2", courses:["CS101","MATH301","ECON101","CS501"],    bio:"Intersection of tech & economics 🔗",     whatsapp:"256700111009", color:"#0f766e",status:"online"},
+  {id:"seed-10",name:"Kwame Asante",     email:"kwame@mak.ac.ug",     password:"demo",  university:"Makerere University",   year:"Year 3", courses:["CS301","CS401","MATH201","CS201"],      bio:"Systems programmer, loves algorithms",     whatsapp:"",             color:"#1d4ed8",status:"offline"},
+  {id:"seed-11",name:"Sofia Reyes",      email:"sofia@ucu.ac.ug",     password:"demo",  university:"UCU",                   year:"Year 1", courses:["BIO101","BIO201","CHEM101","CHEM201"],  bio:"Fascinated by genetics & molecular bio",   whatsapp:"256700111011", color:"#15803d",status:"online"},
+  {id:"seed-12",name:"Ibrahim Diallo",   email:"ibrahim@kiu.ac.ug",   password:"demo",  university:"Kampala International", year:"Year 2", courses:["MATH101","MATH201","PHYS101","MATH401"],bio:"Math competition winner 🏆",              whatsapp:"256700111012", color:"#b91c1c",status:"away"},
+  {id:"seed-13",name:"Priya Sharma",     email:"priya@mak.ac.ug",     password:"demo",  university:"Makerere University",   year:"Year 3", courses:["CS401","CS201","MATH401","CS301"],      bio:"ML enthusiast, research & coffee",         whatsapp:"256700111013", color:"#7e22ce",status:"online"},
+  {id:"seed-14",name:"Luca Bianchi",     email:"luca@ucu.ac.ug",      password:"demo",  university:"UCU",                   year:"Year 2", courses:["ECON101","ECON201","BUS201","SOC101"],  bio:"Economics nerd, debate team captain",      whatsapp:"256700111014", color:"#0369a1",status:"online"},
+  {id:"seed-15",name:"Nia Thompson",     email:"nia@mubs.ac.ug",      password:"demo",  university:"MUBS",                  year:"Year 1", courses:["LAW101","ENG101","SOC101","PSY101"],    bio:"Pre-law student, love writing & debate",   whatsapp:"256700111015", color:"#b45309",status:"away"},
+  {id:"seed-16",name:"Omar Farouq",      email:"omar@bus.ac.ug",      password:"demo",  university:"Busitema University",   year:"Year 3", courses:["PHYS201","CHEM101","MATH201","CHEM201"],bio:"Science is my happy place 🔬",            whatsapp:"256700111016", color:"#0f766e",status:"online"},
+];
+
+const STUDY_ROOMS = [
+  {id:"r1", course:"CS101", name:"CS101 Study Squad",          desc:"Weekly problem sets and exam prep for Intro CS.",      color:"rc-green",  members:["seed-1","seed-4","seed-9"]},
+  {id:"r2", course:"MATH101",name:"Calculus Crew",             desc:"Limit and derivative drills every Tuesday evening.",   color:"rc-blue",   members:["seed-1","seed-3","seed-6","seed-12"]},
+  {id:"r3", course:"CS201", name:"DSA Warriors",               desc:"Leetcode grind + algorithm flashcards.",               color:"rc-purple", members:["seed-2","seed-4","seed-10","seed-13"]},
+  {id:"r4", course:"BIO101", name:"Cell Bio Study Circle",     desc:"Diagrams, flashcards, and past papers.",               color:"rc-teal",   members:["seed-3","seed-11"]},
+  {id:"r5", course:"ECON101",name:"Micro Study Group",         desc:"Market structures, elasticity, and exam past papers.", color:"rc-amber",  members:["seed-1","seed-4","seed-8","seed-9","seed-14"]},
+  {id:"r6", course:"PHYS101",name:"Physics Force Group",       desc:"Mechanics problems and lab report reviews.",           color:"rc-red",    members:["seed-6","seed-12"]},
+  {id:"r7", course:"CS401", name:"ML Reading Group",           desc:"Papers, notebooks, and project collaboration.",        color:"rc-purple", members:["seed-5","seed-10","seed-13"]},
+  {id:"r8", course:"ENG101", name:"Academic Writing Lab",      desc:"Essay reviews, citations, and thesis workshops.",      color:"rc-blue",   members:["seed-7","seed-15"]},
+];
+
+/* ══════════════════════════════════════════════════════════
+   STORAGE HELPERS  (simulated localStorage DB)
+══════════════════════════════════════════════════════════ */
+function getUsers(){
+  try{
+    const u=JSON.parse(localStorage.getItem('cc_users')||'{}');
+    // Always merge seed students
+    SEED_STUDENTS.forEach(s=>{ if(!u[s.id]) u[s.id]=s; });
+    return u;
+  }catch(e){return {}}
+}
+function saveUsers(u){ localStorage.setItem('cc_users',JSON.stringify(u)); }
+function getConnections(){ try{return JSON.parse(localStorage.getItem('cc_connections')||'{}')}catch(e){return {}} }
+function saveConnections(c){ localStorage.setItem('cc_connections',JSON.stringify(c)); }
+function getJoinedRooms(){ try{return JSON.parse(localStorage.getItem('cc_rooms')||'[]')}catch(e){return []} }
+function saveJoinedRooms(r){ localStorage.setItem('cc_rooms',JSON.stringify(r)); }
+function getNotifications(uid){ try{return JSON.parse(localStorage.getItem('cc_notif_'+uid)||'[]')}catch(e){return []} }
+function saveNotifications(uid,n){ localStorage.setItem('cc_notif_'+uid,JSON.stringify(n)); }
+
+// connections structure: {userId: {connected:[ids], sentRequests:[ids], incomingRequests:[ids]}}
+function getUserConns(uid){
+  const c=getConnections();
+  if(!c[uid]) c[uid]={connected:[],sentRequests:[],incomingRequests:[]};
+  return c[uid];
+}
+function saveUserConns(uid,data){
+  const c=getConnections();
+  c[uid]=data;
+  saveConnections(c);
+}
+
+/* ══════════════════════════════════════════════════════════
+   APP STATE
+══════════════════════════════════════════════════════════ */
+let currentUser = null;   // full user object
+let suStep = 1;
+let selectedCourses = [];
+let activeDept = 'all';
+let allMatches = [];
+let activeConnTab = 'connected';
+let pendingIncomingId = null; // for modal
+
+/* ══════════════════════════════════════════════════════════
+   UTILS
+══════════════════════════════════════════════════════════ */
+function initials(name){ return name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+function rndColor(){ const c=["#18806e","#2d6be4","#9333ea","#c2410c","#be185d","#0369a1","#7c3aed","#b45309","#0f766e","#15803d","#b91c1c"]; return c[Math.floor(Math.random()*c.length)]; }
+function getUserById(id){ return getUsers()[id]||null; }
+function getAllStudents(){ return Object.values(getUsers()); }
+
+/* ══════════════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════════════ */
+function toast(msg,type='',dur=2800){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='show '+(type||'');
+  clearTimeout(t._t); t._t=setTimeout(()=>t.className='',dur);
+}
+
+/* ══════════════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════════════ */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  // update active nav link
+  document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+  const nl=document.getElementById('nl-'+id);
+  if(nl) nl.classList.add('active');
+  window.scrollTo(0,0);
+  closeNotifDropdown();
+}
+
+function nav(id){
+  if(!currentUser && !['landing','about'].includes(id)){
+    openAuth('signup'); return;
+  }
+  if(id==='matches') buildMatchesPage();
+  if(id==='home') buildHomePage();
+  if(id==='connections') buildConnectionsPage();
+  if(id==='profile') buildProfilePage();
+  if(id==='study') buildStudyPage();
+  showPage(id);
+}
+
+/* ══════════════════════════════════════════════════════════
+   AUTH TABS
+══════════════════════════════════════════════════════════ */
+function openAuth(tab){
+  showPage('auth');
+  switchAuthTab(tab);
+}
+function switchAuthTab(tab){
+  document.getElementById('tab-signup').classList.toggle('active',tab==='signup');
+  document.getElementById('tab-signin').classList.toggle('active',tab==='signin');
+  document.getElementById('auth-signup').classList.toggle('active',tab==='signup');
+  document.getElementById('auth-signin').classList.toggle('active',tab==='signin');
+}
+
+/* ══════════════════════════════════════════════════════════
+   SIGNUP STEPS
+══════════════════════════════════════════════════════════ */
+const SIGNUP_TITLES=['Create your profile','Select your courses','Final touches'];
+const SIGNUP_SUBS=['Step 1 of 3 — Basic info','Step 2 of 3 — Your courses','Step 3 of 3 — Preferences'];
+const SIGNUP_PROGRESS=['33.3%','66.6%','100%'];
+
+function suUpdateUI(){
+  document.getElementById('signup-title').textContent=SIGNUP_TITLES[suStep-1];
+  document.getElementById('signup-sub').textContent=SIGNUP_SUBS[suStep-1];
+  document.getElementById('signup-progress').style.width=SIGNUP_PROGRESS[suStep-1];
+  [1,2,3].forEach(i=>document.getElementById('sd-'+i).classList.toggle('active',i===suStep));
+  document.getElementById('su-back').classList.toggle('hidden',suStep===1);
+  document.getElementById('su-next').textContent=suStep===3?'Create account →':'Continue →';
+}
+
+function suNext(){
+  if(suStep===1 && !validateSuStep1()) return;
+  if(suStep===2){
+    if(selectedCourses.length===0){document.getElementById('course-error').style.display='block';toast('Select at least one course','red');return;}
+    document.getElementById('course-error').style.display='none';
+  }
+  if(suStep===3){ doSignup(); return; }
+  document.getElementById('su-step-'+suStep).classList.remove('active');
+  suStep++;
+  document.getElementById('su-step-'+suStep).classList.add('active');
+  suUpdateUI();
+}
+function suPrev(){
+  if(suStep===1) return;
+  document.getElementById('su-step-'+suStep).classList.remove('active');
+  suStep--;
+  document.getElementById('su-step-'+suStep).classList.add('active');
+  suUpdateUI();
+}
+
+function validateSuStep1(){
+  let ok=true;
+  function chk(fid,val){ const el=document.getElementById(fid); if(!val){el.classList.add('err');ok=false;}else el.classList.remove('err'); }
+  chk('f-fn', document.getElementById('su-fn').value.trim());
+  chk('f-ln', document.getElementById('su-ln').value.trim());
+  const em=document.getElementById('su-email').value.trim();
+  chk('f-em', /\S+@\S+\.\S+/.test(em)?em:'');
+  const pw=document.getElementById('su-pw').value;
+  chk('f-pw', pw.length>=6?pw:'');
+  chk('f-uni',document.getElementById('su-uni').value);
+  chk('f-yr', document.getElementById('su-year').value);
+  if(!ok) toast('Please fill in all required fields','red');
+  // Check email not already taken
+  if(ok){
+    const users=getUsers();
+    const exists=Object.values(users).find(u=>u.email===em);
+    if(exists){ document.getElementById('f-em').classList.add('err'); toast('Email already registered. Sign in instead.','red'); ok=false; }
+  }
+  return ok;
+}
+
+/* ══════════════════════════════════════════════════════════
+   SIGNUP  / SIGNIN
+══════════════════════════════════════════════════════════ */
+function doSignup(){
+  const fn=document.getElementById('su-fn').value.trim();
+  const ln=document.getElementById('su-ln').value.trim();
+  const email=document.getElementById('su-email').value.trim().toLowerCase();
+  const password=document.getElementById('su-pw').value;
+  const university=document.getElementById('su-uni').value;
+  const year=document.getElementById('su-year').value;
+  let wa=document.getElementById('su-wa').value.trim().replace(/\D/g,'');
+  const bio=document.getElementById('su-bio').value.trim();
+  const pref=document.getElementById('su-pref').value;
+  const avail=document.getElementById('su-avail').value;
+
+  const uid='user-'+Date.now();
+  const newUser={
+    id:uid, name:fn+' '+ln, email, password,
+    university, year, courses:[...selectedCourses],
+    bio:bio||'Looking for study partners 📚',
+    whatsapp:wa, studyPref:pref, availability:avail,
+    color:rndColor(), status:'online',
+    createdAt:new Date().toISOString(),
+  };
+
+  const users=getUsers();
+  users[uid]=newUser;
+  saveUsers(users);
+
+  // Save logged-in session
+  localStorage.setItem('cc_session',uid);
+  currentUser=newUser;
+
+  showPage('matching');
+  runMatchingAnim();
+}
+
+function doSignin(){
+  const email=document.getElementById('si-email').value.trim().toLowerCase();
+  const pw=document.getElementById('si-pw').value;
+  let ok=true;
+  const ef=document.getElementById('si-f-em'); const pf=document.getElementById('si-f-pw');
+  if(!email){ef.classList.add('err');ok=false;}else ef.classList.remove('err');
+  if(!pw){pf.classList.add('err');ok=false;}else pf.classList.remove('err');
+  if(!ok){toast('Enter your email and password','red');return;}
+
+  const users=getUsers();
+  const user=Object.values(users).find(u=>u.email===email && u.password===pw);
+  if(!user){toast('Incorrect email or password','red');return;}
+
+  currentUser=user;
+  localStorage.setItem('cc_session',user.id);
+  updateNavUser();
+  buildHomePage();
+  showPage('home');
+  toast('Welcome back, '+user.name.split(' ')[0]+'! 👋','green');
+}
+
+/* ══════════════════════════════════════════════════════════
+   MATCHING ANIMATION
+══════════════════════════════════════════════════════════ */
+function runMatchingAnim(){
+  let i=0; const ids=[1,2,3,4];
+  function tick(){
+    if(i<ids.length){
+      if(i>0){ const prev=document.getElementById('msr-'+ids[i-1]); prev.className='msr done'; prev.querySelector('.msr-icon').textContent='✓'; }
+      document.getElementById('msr-'+ids[i]).className='msr act';
+      i++; setTimeout(tick,700);
+    }else{
+      const last=document.getElementById('msr-4'); last.className='msr done'; last.querySelector('.msr-icon').textContent='✓';
+      setTimeout(()=>{ updateNavUser(); buildHomePage(); showPage('home'); toast('Account created! Welcome, '+currentUser.name.split(' ')[0]+' 🎉','green'); },500);
+    }
+  }
+  setTimeout(tick,400);
+}
+
+/* ══════════════════════════════════════════════════════════
+   MATCH ENGINE
+══════════════════════════════════════════════════════════ */
+function computeMatches(){
+  if(!currentUser) return [];
+  const conns=getUserConns(currentUser.id);
+  return getAllStudents()
+    .filter(s=>s.id!==currentUser.id)
+    .map(s=>{
+      const shared=s.courses.filter(c=>currentUser.courses.includes(c));
+      return {...s, sharedCourses:shared, matchScore:shared.length};
+    })
+    .filter(s=>s.matchScore>0)
+    .sort((a,b)=>b.matchScore-a.matchScore);
+}
+
+/* ══════════════════════════════════════════════════════════
+   CONNECTION LOGIC
+══════════════════════════════════════════════════════════ */
+function getConnStatus(targetId){
+  const c=getUserConns(currentUser.id);
+  if(c.connected.includes(targetId)) return 'connected';
+  if(c.sentRequests.includes(targetId)) return 'pending';
+  if(c.incomingRequests.includes(targetId)) return 'incoming';
+  return 'none';
+}
+
+function sendRequest(targetId){
+  const myC=getUserConns(currentUser.id);
+  const theirC=getUserConns(targetId);
+  if(!myC.sentRequests.includes(targetId)) myC.sentRequests.push(targetId);
+  if(!theirC.incomingRequests.includes(currentUser.id)) theirC.incomingRequests.push(currentUser.id);
+  saveUserConns(currentUser.id,myC);
+  saveUserConns(targetId,theirC);
+  // Add notification for target
+  const target=getUserById(targetId);
+  addNotification(targetId,{
+    id:'notif-'+Date.now(), type:'request',
+    from:currentUser.id, fromName:currentUser.name,
+    text:`${currentUser.name} sent you a connection request.`,
+    time:new Date().toISOString(), read:false,
+  });
+  toast('Connection request sent to '+getUserById(targetId).name.split(' ')[0]+' ✉️','green');
+  refreshMatchCard(targetId);
+  refreshHomeStats();
+}
+
+function acceptRequest(fromId){
+  const myC=getUserConns(currentUser.id);
+  const theirC=getUserConns(fromId);
+  myC.incomingRequests=myC.incomingRequests.filter(i=>i!==fromId);
+  theirC.sentRequests=theirC.sentRequests.filter(i=>i!==currentUser.id);
+  if(!myC.connected.includes(fromId)) myC.connected.push(fromId);
+  if(!theirC.connected.includes(currentUser.id)) theirC.connected.push(currentUser.id);
+  saveUserConns(currentUser.id,myC);
+  saveUserConns(fromId,theirC);
+  addNotification(fromId,{
+    id:'notif-'+Date.now(), type:'accepted',
+    from:currentUser.id, fromName:currentUser.name,
+    text:`${currentUser.name} accepted your connection request! 🎉`,
+    time:new Date().toISOString(), read:false,
+  });
+  const name=getUserById(fromId).name.split(' ')[0];
+  toast('You\'re now connected with '+name+'! 🎉','green');
+}
+
+function declineRequest(fromId){
+  const myC=getUserConns(currentUser.id);
+  const theirC=getUserConns(fromId);
+  myC.incomingRequests=myC.incomingRequests.filter(i=>i!==fromId);
+  theirC.sentRequests=theirC.sentRequests.filter(i=>i!==currentUser.id);
+  saveUserConns(currentUser.id,myC);
+  saveUserConns(fromId,theirC);
+  toast('Request declined');
+}
+
+function removeConnection(targetId){
+  const myC=getUserConns(currentUser.id);
+  const theirC=getUserConns(targetId);
+  myC.connected=myC.connected.filter(i=>i!==targetId);
+  theirC.connected=theirC.connected.filter(i=>i!==currentUser.id);
+  saveUserConns(currentUser.id,myC);
+  saveUserConns(targetId,theirC);
+  toast('Connection removed');
+  buildConnectionsPage();
+}
+
+/* ══════════════════════════════════════════════════════════
+   NOTIFICATIONS
+══════════════════════════════════════════════════════════ */
+function addNotification(uid,notif){
+  const n=getNotifications(uid);
+  n.unshift(notif);
+  saveNotifications(uid,n.slice(0,20));
+  if(currentUser && uid===currentUser.id) updateNotifBadge();
+}
+function updateNotifBadge(){
+  if(!currentUser) return;
+  const n=getNotifications(currentUser.id);
+  const unread=n.filter(x=>!x.read).length;
+  const badge=document.getElementById('notif-badge');
+  badge.textContent=unread;
+  badge.classList.toggle('hidden',unread===0);
+}
+function renderNotifDropdown(){
+  const n=getNotifications(currentUser.id);
+  const list=document.getElementById('notif-list');
+  if(!n.length){list.innerHTML='<div class="notif-empty">No notifications yet</div>';return;}
+  list.innerHTML=n.map(x=>{
+    const u=getUserById(x.from);
+    const col=u?u.color:'#888';
+    return `<div class="notif-item ${x.read?'':'unread'}" onclick="markNotifRead('${x.id}')">
+      <div class="notif-av" style="background:${col}">${u?initials(u.name):'?'}</div>
+      <div><div class="notif-text">${x.text}</div><div class="notif-time">${timeAgo(x.time)}</div></div>
+    </div>`;
+  }).join('');
+}
+function markNotifRead(id){
+  const n=getNotifications(currentUser.id).map(x=>x.id===id?{...x,read:true}:x);
+  saveNotifications(currentUser.id,n);
+  updateNotifBadge();
+  renderNotifDropdown();
+}
+function markAllRead(){
+  const n=getNotifications(currentUser.id).map(x=>({...x,read:true}));
+  saveNotifications(currentUser.id,n);
+  updateNotifBadge();
+  renderNotifDropdown();
+}
+function toggleNotifDropdown(){
+  const dd=document.getElementById('notif-dropdown');
+  const hidden=dd.classList.contains('hidden');
+  dd.classList.toggle('hidden',!hidden);
+  if(!hidden) return;
+  renderNotifDropdown();
+}
+function closeNotifDropdown(){ document.getElementById('notif-dropdown').classList.add('hidden'); }
+document.addEventListener('click',e=>{ if(!e.target.closest('.notif-wrapper')) closeNotifDropdown(); });
+
+function timeAgo(iso){
+  const d=new Date(iso); const now=new Date();
+  const diff=Math.floor((now-d)/1000);
+  if(diff<60) return 'Just now';
+  if(diff<3600) return Math.floor(diff/60)+'m ago';
+  if(diff<86400) return Math.floor(diff/3600)+'h ago';
+  return Math.floor(diff/86400)+'d ago';
+}
+
+/* ══════════════════════════════════════════════════════════
+   INCOMING REQUEST MODAL
+══════════════════════════════════════════════════════════ */
+function openIncomingModal(fromId){
+  pendingIncomingId=fromId;
+  const u=getUserById(fromId);
+  document.getElementById('incoming-text').innerHTML=`<strong>${u.name}</strong> (${u.university} · ${u.year}) wants to connect with you.<br><br>You share these courses: <strong>${computeSharedWith(fromId).join(', ')||'–'}</strong>`;
+  document.getElementById('modal-incoming').classList.remove('hidden');
+}
+function respondRequest(accept){
+  if(accept) acceptRequest(pendingIncomingId);
+  else declineRequest(pendingIncomingId);
+  closeModal('modal-incoming');
+  refreshMatchCard(pendingIncomingId);
+  buildConnectionsPage();
+  buildHomePage();
+}
+function computeSharedWith(uid){
+  const u=getUserById(uid);
+  if(!u||!currentUser) return [];
+  return u.courses.filter(c=>currentUser.courses.includes(c));
+}
+
+/* ══════════════════════════════════════════════════════════
+   BUILD: HOME
+══════════════════════════════════════════════════════════ */
+function buildHomePage(){
+  if(!currentUser) return;
+  const conns=getUserConns(currentUser.id);
+  const matches=computeMatches();
+  document.getElementById('home-greeting').textContent='Welcome back, '+currentUser.name.split(' ')[0]+'! 👋';
+  document.getElementById('home-sub').textContent='Here\'s what\'s happening in your study network.';
+  document.getElementById('home-stat-matches').textContent=matches.length;
+  document.getElementById('home-stat-connections').textContent=conns.connected.length;
+  document.getElementById('home-stat-pending').textContent=conns.incomingRequests.length;
+
+  // My courses
+  const mc=document.getElementById('home-my-courses');
+  mc.innerHTML=currentUser.courses.map(id=>`<span style="font-size:.72rem;font-weight:600;padding:.22rem .62rem;border-radius:7px;background:var(--green-lt);color:var(--green);border:1px solid #b2d8d2">${id}</span>`).join('');
+  if(!currentUser.courses.length) mc.innerHTML='<span style="font-size:.83rem;color:var(--muted)">No courses added yet</span>';
+
+  // Incoming requests
+  const reqEl=document.getElementById('home-requests');
+  if(!conns.incomingRequests.length){ reqEl.innerHTML='<div class="empty-dash">No pending requests 🎉</div>'; }
+  else {
+    reqEl.innerHTML=conns.incomingRequests.slice(0,3).map(id=>{
+      const u=getUserById(id); if(!u) return '';
+      return `<div class="req-item">
+        <div class="req-avatar" style="background:${u.color}">${initials(u.name)}</div>
+        <div class="req-info"><div class="req-name">${u.name}</div><div class="req-detail">${u.university} · ${computeSharedWith(id).length} shared courses</div></div>
+        <div class="req-actions">
+          <button class="btn-accept" onclick="acceptRequest('${id}');buildHomePage()">Accept</button>
+          <button class="btn-decline" onclick="declineRequest('${id}');buildHomePage()">Decline</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Top matches
+  const tmEl=document.getElementById('home-top-matches');
+  const top=matches.slice(0,3);
+  if(!top.length){ tmEl.innerHTML='<div class="empty-dash">Add more courses to find matches</div>'; }
+  else {
+    tmEl.innerHTML=top.map(m=>`<div class="req-item">
+      <div class="req-avatar" style="background:${m.color}">${initials(m.name)}</div>
+      <div class="req-info"><div class="req-name">${m.name}</div><div class="req-detail">${m.matchScore} shared course${m.matchScore!==1?'s':''}</div></div>
+      <button class="btn-accept" onclick="nav('matches')">View</button>
+    </div>`).join('');
+  }
+
+  // Rooms
+  const roomsEl=document.getElementById('home-rooms');
+  const myRooms=STUDY_ROOMS.filter(r=>currentUser.courses.includes(r.course)).slice(0,2);
+  if(!myRooms.length){ roomsEl.innerHTML='<div class="empty-dash">No rooms for your courses yet</div>'; }
+  else {
+    roomsEl.innerHTML=myRooms.map(r=>`<div class="req-item">
+      <div class="req-avatar" style="background:var(--green)">${r.course.slice(0,2)}</div>
+      <div class="req-info"><div class="req-name">${r.name}</div><div class="req-detail">${r.members.length} members</div></div>
+      <button class="btn-accept" onclick="nav('study')">Join</button>
+    </div>`).join('');
+  }
+
+  updateNotifBadge();
+  refreshHomeStats();
+}
+
+function refreshHomeStats(){
+  if(!currentUser) return;
+  const conns=getUserConns(currentUser.id);
+  document.getElementById('home-stat-connections').textContent=conns.connected.length;
+  document.getElementById('home-stat-pending').textContent=conns.incomingRequests.length;
+}
+
+/* ══════════════════════════════════════════════════════════
+   BUILD: MATCHES PAGE
+══════════════════════════════════════════════════════════ */
+function buildMatchesPage(){
+  allMatches=computeMatches();
+  // filter pills
+  const pills=document.getElementById('filter-pills');
+  pills.innerHTML=`<button class="fpill active" onclick="applyFilter('all',this)">All</button>`+
+    currentUser.courses.map(id=>{
+      const cnt=allMatches.filter(m=>m.sharedCourses.includes(id)).length;
+      return cnt?`<button class="fpill" onclick="applyFilter('${id}',this)">${id} <span style="opacity:.55">(${cnt})</span></button>`:'';
+    }).join('');
+  renderGrid(allMatches);
+}
+
+function applyFilter(cid,btn){
+  document.querySelectorAll('.fpill').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  const list=cid==='all'?allMatches:allMatches.filter(m=>m.sharedCourses.includes(cid));
+  renderGrid(list);
+}
+
+function renderGrid(matches){
+  document.getElementById('match-count').textContent=matches.length;
+  const grid=document.getElementById('profile-grid');
+  grid.querySelectorAll('.pcard').forEach(c=>c.remove());
+  document.getElementById('no-matches').style.display=matches.length?'none':'block';
+  if(!matches.length) return;
+  const maxScore=Math.max(...matches.map(m=>m.matchScore),1);
+  matches.forEach((m,idx)=>{
+    const pct=Math.min(100,Math.round((m.matchScore/Math.max(currentUser.courses.length,1))*100));
+    const status=getConnStatus(m.id);
+    const card=makeProfileCard(m,pct,status,idx);
+    grid.appendChild(card);
+  });
+  requestAnimationFrame(()=>{
+    document.querySelectorAll('.match-bar-fill').forEach(b=>setTimeout(()=>b.style.width=b.dataset.pct+'%',120));
+  });
+}
+
+function makeProfileCard(m,pct,status,idx){
+  const card=document.createElement('div');
+  card.className='pcard';
+  card.id='pcard-'+m.id;
+  card.style.animationDelay=(idx*.05)+'s';
+
+  let connBtnHtml='';
+  if(status==='connected') connBtnHtml=`<button class="btn-connect connected" id="cbtn-${m.id}">✓ Connected</button>`;
+  else if(status==='pending') connBtnHtml=`<button class="btn-connect pending" id="cbtn-${m.id}">Request sent…</button>`;
+  else if(status==='incoming') connBtnHtml=`<button class="btn-connect incoming" id="cbtn-${m.id}" onclick="openIncomingModal('${m.id}')">Approve request ›</button>`;
+  else connBtnHtml=`<button class="btn-connect" id="cbtn-${m.id}" onclick="sendRequest('${m.id}')">Connect</button>`;
+
+  const waHtml=m.whatsapp
+    ?`<button class="btn-whatsapp" onclick="openWhatsApp('${m.whatsapp}','${m.name.replace(/'/g,"\\'")}')"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp</button>`
+    :`<button class="btn-whatsapp no-number">No WhatsApp added</button>`;
+
+  card.innerHTML=`
+    <div class="pc-top" style="background:${m.color}1a">
+      <div class="pc-av" style="background:${m.color}">${initials(m.name)}</div>
+      <div class="pc-dot ${m.status}"></div>
+    </div>
+    <div class="pc-body">
+      <div class="pc-name">${m.name}</div>
+      <div class="pc-meta">${m.university} · ${m.year}</div>
+      <div class="pc-bio">${m.bio||''}</div>
+      <div class="match-bar-wrap">
+        <div class="mbl"><span>Match strength</span><strong>${m.matchScore} shared course${m.matchScore!==1?'s':''}</strong></div>
+        <div class="match-bar"><div class="match-bar-fill" data-pct="${pct}"></div></div>
+      </div>
+      <div class="shared-tags">${m.sharedCourses.map(id=>`<span class="stag">${id}</span>`).join('')}</div>
+      <div class="pc-actions">
+        <div class="pc-actions-row">${connBtnHtml}</div>
+        ${waHtml}
+      </div>
+    </div>`;
+  return card;
+}
+
+function refreshMatchCard(targetId){
+  const old=document.getElementById('pcard-'+targetId);
+  if(!old) return;
+  const m=allMatches.find(x=>x.id===targetId); if(!m) return;
+  const pct=Math.min(100,Math.round((m.matchScore/Math.max(currentUser.courses.length,1))*100));
+  const status=getConnStatus(targetId);
+  const newCard=makeProfileCard(m,pct,status,0);
+  old.replaceWith(newCard);
+  setTimeout(()=>{newCard.querySelectorAll('.match-bar-fill').forEach(b=>b.style.width=b.dataset.pct+'%')},120);
+}
+
+function openWhatsApp(number,name){
+  const msg=encodeURIComponent(`Hi ${name.split(' ')[0]}! 👋 I found you on CourseConnect — we share some courses. Want to study together?`);
+  window.open(`https://wa.me/${number}?text=${msg}`,'_blank');
+}
+
+/* ══════════════════════════════════════════════════════════
+   BUILD: CONNECTIONS PAGE
+══════════════════════════════════════════════════════════ */
+function buildConnectionsPage(){
+  const conns=getUserConns(currentUser.id);
+  document.getElementById('ct-connected-count').textContent=`(${conns.connected.length})`;
+  document.getElementById('ct-incoming-count').textContent=conns.incomingRequests.length?`(${conns.incomingRequests.length})`:'';
+  document.getElementById('ct-sent-count').textContent=conns.sentRequests.length?`(${conns.sentRequests.length})`:'';
+
+  // Connected
+  const cList=document.getElementById('conn-connected-list');
+  if(!conns.connected.length){ cList.innerHTML='<div style="text-align:center;padding:2.5rem;font-size:.85rem;color:var(--muted)">No connections yet.<br>Go to <strong>Find Matches</strong> to send requests.</div>'; }
+  else cList.innerHTML=conns.connected.map(id=>{ const u=getUserById(id); if(!u) return '';
+    const shared=computeSharedWith(id);
+    const waBtn=u.whatsapp?`<button class="btn-wa-sm" onclick="openWhatsApp('${u.whatsapp}','${u.name.replace(/'/g,"\\'")}')"><svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp</button>`
+      :`<span style="font-size:.74rem;color:var(--muted)">No WhatsApp</span>`;
+    return `<div class="conn-card">
+      <div class="conn-av" style="background:${u.color}">${initials(u.name)}</div>
+      <div class="conn-info">
+        <div class="conn-name">${u.name}</div>
+        <div class="conn-meta">${u.university} · ${u.year}</div>
+        <div class="conn-courses">${shared.map(c=>`<span class="conn-tag">${c}</span>`).join('')}</div>
+      </div>
+      <div class="conn-actions">${waBtn}<button class="btn-remove" onclick="removeConnection('${id}')">Remove</button></div>
+    </div>`;
+  }).join('');
+
+  // Incoming
+  const iList=document.getElementById('conn-incoming-list');
+  if(!conns.incomingRequests.length){ iList.innerHTML='<div style="text-align:center;padding:2.5rem;font-size:.85rem;color:var(--muted)">No incoming requests right now.</div>'; }
+  else iList.innerHTML=conns.incomingRequests.map(id=>{ const u=getUserById(id); if(!u) return '';
+    return `<div class="req-card">
+      <div class="conn-av" style="background:${u.color}">${initials(u.name)}</div>
+      <div class="conn-info">
+        <div class="conn-name">${u.name}</div>
+        <div class="conn-meta">${u.university} · ${u.year} · ${computeSharedWith(id).length} shared courses</div>
+      </div>
+      <div class="conn-actions">
+        <button class="btn-accept" onclick="acceptRequest('${id}');buildConnectionsPage()">Accept ✓</button>
+        <button class="btn-decline" onclick="declineRequest('${id}');buildConnectionsPage()">Decline</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Sent
+  const sList=document.getElementById('conn-sent-list');
+  if(!conns.sentRequests.length){ sList.innerHTML='<div style="text-align:center;padding:2.5rem;font-size:.85rem;color:var(--muted)">No sent requests pending.</div>'; }
+  else sList.innerHTML=conns.sentRequests.map(id=>{ const u=getUserById(id); if(!u) return '';
+    return `<div class="conn-card">
+      <div class="conn-av" style="background:${u.color}">${initials(u.name)}</div>
+      <div class="conn-info">
+        <div class="conn-name">${u.name}</div>
+        <div class="conn-meta">${u.university} · ${u.year} — awaiting approval</div>
+      </div>
+      <div style="font-size:.75rem;color:var(--amber);background:var(--amber-lt);padding:.3rem .7rem;border-radius:7px;border:1px solid #f0c99a">Pending…</div>
+    </div>`;
+  }).join('');
+}
+
+function switchConnTab(tab,btn){
+  activeConnTab=tab;
+  document.querySelectorAll('.ctab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.ctab-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('ct-'+tab).classList.add('active');
+}
+
+/* ══════════════════════════════════════════════════════════
+   BUILD: PROFILE PAGE
+══════════════════════════════════════════════════════════ */
+function buildProfilePage(){
+  if(!currentUser) return;
+  const conns=getUserConns(currentUser.id);
+  const matches=computeMatches();
+  document.getElementById('prof-av').style.background=currentUser.color;
+  document.getElementById('prof-av').textContent=initials(currentUser.name);
+  document.getElementById('prof-name').textContent=currentUser.name;
+  document.getElementById('prof-detail').textContent=currentUser.university+' · '+currentUser.year;
+  document.getElementById('prof-bio').textContent=currentUser.bio||'No bio added yet.';
+  document.getElementById('prof-pref').textContent=currentUser.studyPref||'No preference';
+  document.getElementById('prof-avail').textContent=currentUser.availability||'Not specified';
+  document.getElementById('prof-stat-conn').textContent=conns.connected.length;
+  document.getElementById('prof-stat-courses').textContent=currentUser.courses.length;
+  document.getElementById('prof-stat-matches').textContent=matches.length;
+  document.getElementById('prof-courses').innerHTML=currentUser.courses.map(id=>`<span class="ptag">${id}</span>`).join('');
+  const waEl=document.getElementById('prof-wa');
+  if(currentUser.whatsapp){ waEl.style.display='block'; document.getElementById('prof-wa-num').textContent='+'+currentUser.whatsapp; }
+  else waEl.style.display='none';
+  const nav=document.getElementById('nav-avatar');
+  nav.style.background=currentUser.color;
+  nav.textContent=initials(currentUser.name);
+}
+
+function openEditProfile(){
+  document.getElementById('edit-bio').value=currentUser.bio||'';
+  document.getElementById('edit-wa').value=currentUser.whatsapp||'';
+  document.getElementById('edit-pref').value=currentUser.studyPref||'';
+  document.getElementById('edit-avail').value=currentUser.availability||'';
+  document.getElementById('modal-edit').classList.remove('hidden');
+}
+function saveEditProfile(){
+  currentUser.bio=document.getElementById('edit-bio').value.trim()||'Looking for study partners 📚';
+  currentUser.whatsapp=document.getElementById('edit-wa').value.trim().replace(/\D/g,'');
+  currentUser.studyPref=document.getElementById('edit-pref').value;
+  currentUser.availability=document.getElementById('edit-avail').value;
+  const users=getUsers();
+  users[currentUser.id]=currentUser;
+  saveUsers(users);
+  closeModal('modal-edit');
+  buildProfilePage();
+  toast('Profile updated ✓','green');
+}
+
+/* ══════════════════════════════════════════════════════════
+   BUILD: STUDY ROOM
+══════════════════════════════════════════════════════════ */
+function buildStudyPage(){
+  let joined=getJoinedRooms();
+  const grid=document.getElementById('study-room-grid');
+  grid.innerHTML=STUDY_ROOMS.map(r=>{
+    const isJoined=joined.includes(r.id);
+    const isMyCourse=currentUser&&currentUser.courses.includes(r.course);
+    const memberAvatars=r.members.slice(0,4).map(id=>{
+      const u=getUserById(id);
+      return u?`<div class="room-av" style="background:${u.color}">${initials(u.name)}</div>`:'';
+    }).join('');
+    const count=r.members.length+(isJoined&&!r.members.includes(currentUser?.id)?1:0);
+    return `<div class="room-card" style="${isMyCourse?'border-color:#b2d8d2;box-shadow:0 0 0 2px rgba(24,128,110,.08)':''}">
+      <div class="room-top ${r.color}"></div>
+      <div class="room-body">
+        <div class="room-course">${r.course}</div>
+        <div class="room-name">${r.name}</div>
+        <div class="room-desc">${r.desc}</div>
+        <div class="room-members">
+          <div class="room-av-stack">${memberAvatars}</div>
+          <div class="room-member-count">${count} member${count!==1?'s':''}</div>
+          ${isMyCourse?'<span style="font-size:.68rem;font-weight:700;color:var(--green);background:var(--green-lt);padding:.15rem .5rem;border-radius:999px;margin-left:auto">Your course</span>':''}
+        </div>
+        <div class="room-actions">
+          <button class="btn-join ${isJoined?'joined':''}" onclick="toggleRoom('${r.id}',this)">
+            ${isJoined?'✓ Joined':'Join Room'}
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleRoom(rid,btn){
+  let joined=getJoinedRooms();
+  if(joined.includes(rid)){
+    joined=joined.filter(x=>x!==rid);
+    btn.textContent='Join Room'; btn.classList.remove('joined');
+    toast('Left the study room');
+  }else{
+    joined.push(rid);
+    btn.textContent='✓ Joined'; btn.classList.add('joined');
+    toast('Joined the study room! 🎉','green');
+  }
+  saveJoinedRooms(joined);
+}
+
+/* ══════════════════════════════════════════════════════════
+   COURSE PICKER
+══════════════════════════════════════════════════════════ */
+const DEPTS=[...new Set(COURSES_DB.map(c=>c.dept))].sort();
+function buildDeptFilter(){
+  const wrap=document.getElementById('dept-filter');
+  wrap.innerHTML=`<button class="dept-btn active" onclick="setDept('all',this)">All</button>`+
+    DEPTS.map(d=>`<button class="dept-btn" onclick="setDept('${d.replace(/'/g,"\\'")}',this)">${d.split(' ')[0]}</button>`).join('');
+}
+function setDept(dept,btn){ activeDept=dept; document.querySelectorAll('.dept-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderCourseList(); }
+function filterCourses(){ renderCourseList(); }
+function renderCourseList(){
+  const q=(document.getElementById('course-search').value||'').toLowerCase().trim();
+  const list=document.getElementById('course-list');
+  const filtered=COURSES_DB.filter(c=>{
+    const dOk=activeDept==='all'||c.dept===activeDept;
+    const qOk=!q||c.id.toLowerCase().includes(q)||c.name.toLowerCase().includes(q)||c.dept.toLowerCase().includes(q);
+    return dOk&&qOk;
+  });
+  if(!filtered.length){list.innerHTML='<div style="padding:1rem;text-align:center;font-size:.83rem;color:var(--muted)">No courses found</div>';return;}
+  list.innerHTML=filtered.map(c=>`<div class="ci ${selectedCourses.includes(c.id)?'sel':''}" onclick="toggleCourse('${c.id}')">
+    <div><div class="ci-code">${c.id}</div><div class="ci-name">${c.name}</div><div class="ci-dept">${c.dept}</div></div>
+    <div class="ci-check"></div>
+  </div>`).join('');
+}
+function toggleCourse(id){ const i=selectedCourses.indexOf(id); i===-1?selectedCourses.push(id):selectedCourses.splice(i,1); renderCourseList(); renderSelTags(); }
+function removeCourse(id){ selectedCourses=selectedCourses.filter(c=>c!==id); renderCourseList(); renderSelTags(); }
+function renderSelTags(){
+  document.getElementById('sel-display').innerHTML=selectedCourses.map(id=>`<span class="sel-tag">${id}<button onclick="removeCourse('${id}')">×</button></span>`).join('');
+  document.getElementById('sel-count').textContent=`${selectedCourses.length} course${selectedCourses.length!==1?'s':''} selected`;
+}
+
+/* ══════════════════════════════════════════════════════════
+   MODALS
+══════════════════════════════════════════════════════════ */
+function closeModal(id){ document.getElementById(id).classList.add('hidden'); }
+
+/* ══════════════════════════════════════════════════════════
+   NAV USER STATE
+══════════════════════════════════════════════════════════ */
+function updateNavUser(){
+  document.getElementById('nav-auth-btns').classList.add('hidden');
+  document.getElementById('nav-public').classList.add('hidden');
+  document.getElementById('nav-private').classList.remove('hidden');
+  document.getElementById('nav-user-area').classList.remove('hidden');
+  const av=document.getElementById('nav-avatar');
+  av.style.background=currentUser.color;
+  av.textContent=initials(currentUser.name);
+  updateNotifBadge();
+}
+
+function logout(){
+  currentUser=null;
+  localStorage.removeItem('cc_session');
+  selectedCourses=[]; suStep=1; allMatches=[];
+  document.getElementById('nav-auth-btns').classList.remove('hidden');
+  document.getElementById('nav-public').classList.remove('hidden');
+  document.getElementById('nav-private').classList.add('hidden');
+  document.getElementById('nav-user-area').classList.add('hidden');
+  // reset signup form
+  ['su-fn','su-ln','su-email','su-pw','su-wa','su-bio'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('su-uni').value='';
+  document.getElementById('su-year').value='';
+  suStep=1;
+  document.querySelectorAll('.form-step').forEach((s,i)=>s.classList.toggle('active',i===0));
+  suUpdateUI();
+  showPage('landing');
+  toast('Signed out');
+}
+
+/* ══════════════════════════════════════════════════════════
+   DEMO LOGIN
+══════════════════════════════════════════════════════════ */
+function demoLogin(){
+  // Use seed-1 as demo account
+  const users=getUsers();
+  currentUser=users['seed-1'];
+  localStorage.setItem('cc_session','seed-1');
+  updateNavUser();
+  buildHomePage();
+  showPage('home');
+  toast('Demo mode: Signed in as Amara Osei 👋','green');
+}
+
+/* ══════════════════════════════════════════════════════════
+   SESSION RESTORE
+══════════════════════════════════════════════════════════ */
+function restoreSession(){
+  const sid=localStorage.getItem('cc_session');
+  if(!sid) return;
+  const users=getUsers();
+  const user=users[sid];
+  if(!user) return;
+  currentUser=user;
+  updateNavUser();
+  buildHomePage();
+  showPage('home');
+}
+
+/* ══════════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════════ */
+(function init(){
+  buildDeptFilter();
+  renderCourseList();
+  suUpdateUI();
+  // Ensure seed students are in storage
+  const users=getUsers(); saveUsers(users);
+  restoreSession();
+})();
+</script>
+</body>
+</html>
